@@ -435,6 +435,9 @@
     justify-content: space-between;
     align-items: center;
   }
+  .modal-footer[hidden] {
+    display: none;
+  }
   .yarn-empty {
     text-align: center;
     color: #888;
@@ -447,6 +450,55 @@
     border-radius: 8px;
     margin-bottom: 1.25rem;
     line-height: 1.4;
+  }
+  .pattern-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    flex-wrap: wrap;
+  }
+  .pattern-thumb {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+  .pattern-thumb svg {
+    width: 100%;
+    height: 100%;
+  }
+  .pattern-info {
+    flex: 1;
+    min-width: 80px;
+    display: flex;
+    flex-direction: column;
+  }
+  .pattern-name {
+    font-size: 0.95rem;
+  }
+  .pattern-links {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .modal a.pattern-link {
+    display: inline-block;
+    padding: 0.35em 0.8em;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: #fff;
+    color: #333;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+  .modal a.pattern-link:hover {
+    background: #f9f9f9;
+    color: #333;
+  }
+  .pattern-bundle p {
+    margin: 0 0 0.6rem 0;
   }
   #toast {
     position: fixed;
@@ -598,6 +650,10 @@
     <div class="dropdown">
       <button id="menuBtn" aria-label="More options" title="More options" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="currentColor"><path d="M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z"/></svg></button>
       <div id="dropdownMenu" class="dropdown-menu">
+        <button id="patternsBtn" class="dropdown-item">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M240-80q-33 0-56.5-23.5T160-160v-480q0-33 23.5-56.5T240-720h80q0-66 47-113t113-47q66 0 113 47t47 113h80q33 0 56.5 23.5T800-640v480q0 33-23.5 56.5T720-80H240Zm0-80h480v-480h-80v80q0 17-11.5 28.5T600-520q-17 0-28.5-11.5T560-560v-80H400v80q0 17-11.5 28.5T360-520q-17 0-28.5-11.5T320-560v-80h-80v480Zm160-560h160q0-33-23.5-56.5T480-800q-33 0-56.5 23.5T400-720ZM240-160v-480 480Z"/></svg>
+          Get patterns
+        </button>
         <button id="yarnQuantitiesBtn" class="dropdown-item">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" fill="currentColor"><path d="M208-120q-37 0-62.5-25.5T120-208v-548q0-29 27-40.5t47 8.5l90 90-54 54 28 28 54-54 104 104-54 54 28 28 54-54 104 104-54 54 28 28 54-54 104 104-54 54 28 28 54-54 80 80q20 20 8.5 47T756-120H208Zm32-120h332L240-572v332Z"/></svg>
           Get yarn quantities
@@ -639,11 +695,26 @@
     <div id="yarnModalBody" class="modal-body">
       <!-- Content populated by JS -->
     </div>
-    <div class="modal-footer">
+    <div id="yarnModalFooter" class="modal-footer">
       <div class="button-group-space-between" style="width: 100%;">
         <button id="yarnCopyBtn" class="flex-grow">Copy to clipboard</button>
         <button id="yarnShareBtn" class="flex-grow">Share</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Patterns Modal -->
+<div id="patternsModal" class="modal-overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="patternsModalTitle">
+    <div class="modal-header">
+      <h2 id="patternsModalTitle">Get the patterns</h2>
+      <button id="patternsModalClose" class="modal-close" aria-label="Close">
+        <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="currentColor"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/></svg>
+      </button>
+    </div>
+    <div id="patternsModalBody" class="modal-body">
+      <!-- Content populated by JS -->
     </div>
   </div>
 </div>
@@ -805,6 +876,53 @@
       "Ladybug": { "Red": 14, "Black": 8, "White": 0.5  },
     },
     
+    // Pattern shop links, keyed by animal ID (same IDs as ICON_SVGS)
+    PATTERNS: {
+      "Axolotl":      { store: 'https://morganeyarn.com/b/iZx5t', etsy: 'https://www.etsy.com/uk/listing/1894287517' },
+      "Bat":          { store: 'https://morganeyarn.com/b/OzxZm', etsy: 'https://www.etsy.com/uk/listing/4380096603' },
+      "Bear":         { store: 'https://morganeyarn.com/b/DzyEd', etsy: 'https://www.etsy.com/uk/listing/4341680648' },
+      "Bumble_Bee":   { store: 'https://morganeyarn.com/b/Ukl18', etsy: 'https://www.etsy.com/uk/listing/1679456742' },
+      "Cat":          { store: 'https://morganeyarn.com/b/HNXID', etsy: 'https://www.etsy.com/uk/listing/1794486821' },
+      "Deer":         { store: 'https://morganeyarn.com/b/PpeSs', etsy: 'https://www.etsy.com/uk/listing/4622825681' },
+      "Dog":          { store: 'https://morganeyarn.com/b/alWoe', etsy: 'https://www.etsy.com/uk/listing/1679443108' },
+      "Donkey":       { store: 'https://morganeyarn.com/b/HOiKl', etsy: 'https://www.etsy.com/uk/listing/4461298855' },
+      "Duck":         { store: 'https://morganeyarn.com/b/C7YSU', etsy: 'https://www.etsy.com/uk/listing/1894502185' },
+      "Elephant":     { store: 'https://morganeyarn.com/b/Asgvt', etsy: 'https://www.etsy.com/uk/listing/1902120759' },
+      "Frog":         { store: 'https://morganeyarn.com/b/oI10f', etsy: 'https://www.etsy.com/uk/listing/4450274895' },
+      "Giraffe":      { store: 'https://morganeyarn.com/b/oZPH8', etsy: 'https://www.etsy.com/uk/listing/1884245488' },
+      "Highland_Cow": { store: 'https://morganeyarn.com/b/A3yqW', etsy: 'https://www.etsy.com/uk/listing/1679445242' },
+      "Hippo":        { store: 'https://morganeyarn.com/b/sT41q', etsy: 'https://www.etsy.com/uk/listing/4494731360' },
+      "Koala":        { store: 'https://morganeyarn.com/b/qxdw4', etsy: 'https://www.etsy.com/uk/listing/1894507587' },
+      "Ladybug":      { store: 'https://morganeyarn.com/b/n5LiD', etsy: 'https://www.etsy.com/uk/listing/4548497623' },
+      "Lion":         { store: 'https://morganeyarn.com/b/A1OHJ', etsy: 'https://www.etsy.com/uk/listing/1872055065' },
+      "Monkey":       { store: 'https://morganeyarn.com/b/wfeDa', etsy: 'https://www.etsy.com/uk/listing/1864342148' },
+      "Octopus":      { store: 'https://morganeyarn.com/b/Z3C0M', etsy: 'https://www.etsy.com/uk/listing/4443707015' },
+      "Owl":          { store: 'https://morganeyarn.com/b/QtrRA', etsy: 'https://www.etsy.com/uk/listing/1693628849' },
+      "Panda":        { store: 'https://morganeyarn.com/b/e7awU', etsy: 'https://www.etsy.com/uk/listing/1679447074' },
+      "Penguin":      { store: 'https://morganeyarn.com/b/lI8FO', etsy: 'https://www.etsy.com/uk/listing/4297486361' },
+      "Pig":          { store: 'https://morganeyarn.com/b/I7Odo', etsy: 'https://www.etsy.com/uk/listing/4360996128' },
+      "Rabbit":       { store: 'https://morganeyarn.com/b/jQkZU', etsy: 'https://www.etsy.com/uk/listing/1679441974' },
+      "Red_Panda":    { store: 'https://morganeyarn.com/b/Itj7Z', etsy: 'https://www.etsy.com/uk/listing/1887939384' },
+      "Sheep":        { store: 'https://morganeyarn.com/b/6eY3J', etsy: 'https://www.etsy.com/uk/listing/1693621321' },
+      "Sloth":        { store: 'https://morganeyarn.com/b/URtBA', etsy: 'https://www.etsy.com/uk/listing/4439855351' },
+      "Squirrel":     { store: 'https://morganeyarn.com/b/GQpfl', etsy: 'https://www.etsy.com/uk/listing/4491145087' },
+      "Tiger":        { store: 'https://morganeyarn.com/b/FuL7I', etsy: 'https://www.etsy.com/uk/listing/4297485212' },
+      "Unicorn":      { store: 'https://morganeyarn.com/b/fjI0L', etsy: 'https://www.etsy.com/uk/listing/4364770530' },
+      "Whale":        { store: 'https://morganeyarn.com/b/qPWF2', etsy: 'https://www.etsy.com/uk/listing/1693622829' },
+    },
+
+    // Base square pattern, listed whenever at least one square is painted.
+    // A link left empty hides its button; with both empty the row is hidden.
+    PATTERN_BASIC_SQUARE: { name: 'Basic Square', store: 'https://morganeyarn.com/b/Cp0Sn', etsy: 'https://www.etsy.com/uk/listing/1693624261' },
+
+    // Bundle of all animal patterns, suggested from BUNDLE_NUDGE_MIN different animals
+    PATTERN_BUNDLE: {
+      name: 'Animal Granny Square Patterns',
+      store: 'https://morganeyarn.com/b/h5U6j',
+      etsy: 'https://www.etsy.com/uk/listing/1709537444'
+    },
+    BUNDLE_NUDGE_MIN: 7,
+
     // Hex color to friendly name mapping
     COLOR_NAMES: {
       '#ebad93': 'Light Pink',
@@ -1002,6 +1120,7 @@
     yarnModal: document.getElementById('yarnModal'),
     yarnModalBody: document.getElementById('yarnModalBody'),
     yarnModalClose: document.getElementById('yarnModalClose'),
+    yarnModalFooter: document.getElementById('yarnModalFooter'),
     yarnCopyBtn: document.getElementById('yarnCopyBtn'),
     yarnShareBtn: document.getElementById('yarnShareBtn'),
     clearBtn: document.getElementById('clearBtn'),
@@ -1012,7 +1131,11 @@
     shareModal: document.getElementById('shareModal'),
     shareUrlInput: document.getElementById('shareUrlInput'),
     copyShareUrlBtn: document.getElementById('copyShareUrlBtn'),
-    shareModalClose: document.getElementById('shareModalClose')
+    shareModalClose: document.getElementById('shareModalClose'),
+    patternsBtn: document.getElementById('patternsBtn'),
+    patternsModal: document.getElementById('patternsModal'),
+    patternsModalBody: document.getElementById('patternsModalBody'),
+    patternsModalClose: document.getElementById('patternsModalClose')
   };
 
   // ============================================================
@@ -2052,8 +2175,12 @@
       const hasBackgrounds = Object.keys(backgrounds).length > 0;
       const hasBorders = Object.keys(borders).length > 0;
       const hasAnimals = Object.keys(animals).length > 0;
-      
-      if (!hasBackgrounds && !hasBorders && !hasAnimals) {
+      const isEmpty = !hasBackgrounds && !hasBorders && !hasAnimals;
+
+      // Nothing to copy or share yet: hide the footer buttons
+      DOM.yarnModalFooter.hidden = isEmpty;
+
+      if (isEmpty) {
         DOM.yarnModalBody.innerHTML = `
           <div class="yarn-empty">
             <p>Nothing to calculate yet.</p>
@@ -2287,6 +2414,161 @@
   };
 
   // ============================================================
+  // PATTERN LINKS MODULE
+  // ============================================================
+  const PatternLinks = {
+    // Count painted squares and squares per animal in the current design
+    getUsage() {
+      const squares = DOM.gridInner.querySelectorAll('.square');
+      const animals = {}; // { iconId: count }
+      let paintedCount = 0;
+
+      const defaultBg = Utils.normalizeColor(Config.DEFAULT_SQUARE_BG);
+
+      squares.forEach(square => {
+        // A square needs making if it has an animal or a real background
+        // colour (blank squares have no inline colour at all)
+        const iconId = square.dataset.iconId;
+        const bg = Utils.normalizeColor(square.style.backgroundColor);
+        const hasBg = bg !== 'transparent' && bg !== defaultBg;
+        if (!iconId && !hasBg) return;
+        paintedCount++;
+        if (iconId) {
+          animals[iconId] = (animals[iconId] || 0) + 1;
+        }
+      });
+
+      return { animals, paintedCount };
+    },
+
+    // "Red_Panda" -> "Red Panda"
+    displayName(iconId) {
+      return iconId.replace(/_/g, ' ');
+    },
+
+    // Website + Etsy buttons for a pattern; empty string when it has no links
+    renderLinks(pattern, name) {
+      let html = '';
+      if (pattern.store) {
+        html += `<a class="pattern-link" href="${pattern.store}" target="_blank" rel="noopener" aria-label="${name} pattern on morganeyarn.com (opens in a new tab)">My store ↗</a>`;
+      }
+      if (pattern.etsy) {
+        html += `<a class="pattern-link" href="${pattern.etsy}" target="_blank" rel="noopener" aria-label="${name} pattern on Etsy (opens in a new tab)">Etsy ↗</a>`;
+      }
+      return html ? `<div class="pattern-links">${html}</div>` : '';
+    },
+
+    // One row: optional thumbnail, name, detail line, links
+    renderRow(name, detail, pattern, thumbSvg) {
+      const links = this.renderLinks(pattern, name);
+      if (!links) return '';
+      return `
+        <div class="pattern-item">
+          ${thumbSvg ? `<span class="pattern-thumb" aria-hidden="true">${thumbSvg}</span>` : ''}
+          <div class="pattern-info">
+            <span class="pattern-name">${name}</span>
+            ${detail ? `<span class="yarn-count">${detail}</span>` : ''}
+          </div>
+          ${links}
+        </div>
+      `;
+    },
+
+    renderModal() {
+      const { animals, paintedCount } = this.getUsage();
+
+      if (paintedCount === 0) {
+        DOM.patternsModalBody.innerHTML = `
+          <div class="yarn-empty">
+            <p>Start designing your blanket to see which patterns you'll need!</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Most-used animals first, then alphabetical
+      const animalEntries = Object.entries(animals).sort((a, b) =>
+        b[1] - a[1] || a[0].localeCompare(b[0])
+      );
+      let html = '';
+
+      // Bundle nudge
+      const bundle = Config.PATTERN_BUNDLE;
+      if (animalEntries.length >= Config.BUNDLE_NUDGE_MIN) {
+        html += `
+          <div class="yarn-disclaimer pattern-bundle">
+            <p>🎁 Your blanket design uses <strong>${animalEntries.length} different animals</strong>. The full bundle might be more interesting to get!</p>
+            ${this.renderLinks(bundle, bundle.name)}
+          </div>
+        `;
+      }
+
+      // Animals
+      if (animalEntries.length > 0) {
+        html += `
+          <div class="yarn-section">
+            <div class="yarn-section-title">Animals used</div>
+        `;
+        for (const [iconId, count] of animalEntries) {
+          const pattern = Config.PATTERNS[iconId];
+          if (!pattern) continue;
+          const icon = Utils.getIconById(iconId);
+          html += this.renderRow(
+            this.displayName(iconId),
+            `${count} ${count === 1 ? 'square' : 'squares'}`,
+            pattern,
+            icon ? icon.svg : ''
+          );
+        }
+        html += '</div>';
+      }
+
+      // Basic square
+      const basic = Config.PATTERN_BASIC_SQUARE;
+      const basicRow = this.renderRow(
+        basic.name,
+        `${paintedCount} ${paintedCount === 1 ? 'square' : 'squares'}`,
+        basic,
+        ''
+      );
+      if (basicRow) {
+        html += `
+          <div class="yarn-section">
+            <div class="yarn-section-title">Other</div>
+            ${basicRow}
+          </div>
+        `;
+      }
+
+      if (!html) {
+        html = `
+          <div class="yarn-empty">
+            <p>Add some animals to your blanket to see their patterns!</p>
+          </div>
+        `;
+      }
+
+      DOM.patternsModalBody.innerHTML = html;
+    },
+
+    openModal() {
+      this._lastFocused = document.activeElement;
+      this.renderModal();
+      DOM.patternsModal.classList.add('open');
+      DOM.patternsModalClose.focus();
+    },
+
+    closeModal() {
+      DOM.patternsModal.classList.remove('open');
+      if (this._lastFocused && this._lastFocused.isConnected) {
+        this._lastFocused.focus();
+      } else {
+        DOM.menuBtn.focus();
+      }
+    }
+  };
+
+  // ============================================================
   // IMAGE EXPORT MODULE
   // ============================================================
   const Export = {
@@ -2505,6 +2787,22 @@
         YarnCalculator.openModal();
       });
       
+      // Patterns modal
+      DOM.patternsBtn.addEventListener('click', () => {
+        UI.setMenuOpen(false);
+        PatternLinks.openModal();
+      });
+
+      DOM.patternsModalClose.addEventListener('click', () => {
+        PatternLinks.closeModal();
+      });
+
+      DOM.patternsModal.addEventListener('click', (e) => {
+        if (e.target === DOM.patternsModal) {
+          PatternLinks.closeModal();
+        }
+      });
+
       // Share link
       DOM.shareLinkBtn.addEventListener('click', () => {
         UI.setMenuOpen(false);
@@ -2573,6 +2871,8 @@
         if (e.key === 'Escape') {
           if (DOM.yarnModal.classList.contains('open')) {
             YarnCalculator.closeModal();
+          } else if (DOM.patternsModal.classList.contains('open')) {
+            PatternLinks.closeModal();
           } else if (DOM.shareModal.classList.contains('open')) {
             URLShare.closeModal();
           } else if (DOM.dropdownMenu.classList.contains('open')) {
